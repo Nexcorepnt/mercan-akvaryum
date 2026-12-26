@@ -237,6 +237,8 @@ i[data-ic] svg{width:100%;height:100%;display:block}
 .plist div b{margin-left:auto;color:#d9ccff}
 #splash{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(6,44,79,.35),rgba(4,24,48,.82));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);cursor:pointer;transition:opacity .5s}
 #splash.hide{opacity:0;pointer-events:none}
+.spl-ns{margin-top:14px;font-size:15px;line-height:1.45;color:#fff;background:rgba(0,0,0,.35);padding:10px 14px;border-radius:12px;word-break:break-all}
+#errBox{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:99;white-space:pre-wrap;font:12px/1.35 monospace;color:#fff;background:rgba(150,20,30,.92);padding:8px 10px;border-radius:10px;max-height:40vh;overflow:auto}
 .spl-in{text-align:center;padding:20px}
 #splLogo{width:min(600px,78vw);max-height:44vh;object-fit:contain;filter:drop-shadow(0 12px 26px rgba(0,20,50,.55));animation:float 4s ease-in-out infinite}
 .spl-tap{margin-top:16px;font-weight:600;font-size:21px;color:#fff;animation:breathe 1.6s ease-in-out infinite}
@@ -334,7 +336,14 @@ body.small #collectM{bottom:72px}
     </div>
   </div>
 </div>
-<div id="splash"><div class="spl-in"><img id="splLogo" alt="Mercan Akvaryum"><div class="spl-tap">Dokun ve başla</div><div class="spl-sub">Sesi açmayı unutma</div></div></div>
+<div id="splash"><div class="spl-in"><img id="splLogo" alt="Mercan Akvaryum"><div class="spl-tap" id="splTap">Yükleniyor…</div><div class="spl-sub" id="splSub">Sesi açmayı unutma</div><noscript><style>#splTap,#splSub,#splLogo{display:none}</style><div class="spl-ns">Bu önizleme ekranı oyun çalıştırmıyor.<br>Oyunu Safari ya da Chrome ile aç:<br><b>https://claude.ai/artifact/V2XjnvUjH6GMYw6unS8cpK</b></div></noscript></div></div>
+<div id="errBox"></div>
+<script>/* erken hata yakalayıcı: ana kod çökerse ekranda göster */
+window.__errs=[];function __showErr(m){try{window.__errs.push(m);var b=document.getElementById("errBox");b.style.display="block";b.textContent="Bir hata oluştu, lütfen bu ekranın görüntüsünü gönder:\n"+window.__errs.slice(-3).join("\n");var t=document.getElementById("splTap");if(t&&!window.__ready)t.textContent="Oyun açılamadı";}catch(_){}}
+window.addEventListener("error",function(e){__showErr((e.message||"hata")+" @"+(e.lineno||"?")+":"+(e.colno||"?"));});
+window.addEventListener("unhandledrejection",function(e){__showErr("promise: "+(e.reason&&e.reason.message||e.reason));});
+setTimeout(function(){if(!window.__ready){var t=document.getElementById("splTap");if(t&&t.textContent.indexOf("Yükleniyor")===0)t.textContent="Yükleniyor… (yavaş açılıyor)";}},8000);
+</script>
 
 <div id="help" class="modal hidden">
   <div class="mbox" style="max-width:480px">
@@ -2102,8 +2111,8 @@ $('pearlX').onclick=()=>$('pearlM').classList.add('hidden');
 $('pearlM').addEventListener('pointerdown',e=>{if(e.target.id==='pearlM')$('pearlM').classList.add('hidden');});
 $('colInc').onclick=()=>{let t=0;for(const f of liveFish())t+=collectFish(f,true);if(t){snd('coin');toast(`Sergi geliri toplandı: +${t} altın`);for(const f of liveFish())if(f.g>=1)sparks.push({x:f.x,y:f.y,life:.8});}$('collectM').classList.add('hidden');save();updHUD();};
 $('colSell').onclick=()=>{const r=liveFish().filter(f=>f.g>=1&&!f.mate);let tot=0;r.forEach(f=>{tot+=sellValue(f);sellFish(f);});if(r.length)toast(`${r.length} balık satıldı: +${tot} altın`);$('collectM').classList.add('hidden');};
-const hideSplash=()=>{const sp=$('splash');if(sp.classList.contains('hide'))return;sp.classList.add('hide');unlockAudio();setTimeout(()=>{sp.style.display='none';if(!seenHelp)$('help').classList.remove('hidden');},500);};
-$('splash').addEventListener('click',hideSplash);
+const hideSplash=()=>{const sp=$('splash');if(sp.classList.contains('hide'))return;sp.classList.add('hide');try{unlockAudio();}catch(_){}setTimeout(()=>{sp.style.display='none';if(!seenHelp)$('help').classList.remove('hidden');},500);};
+['click','touchend','pointerup'].forEach(ev=>$('splash').addEventListener(ev,e=>{if(ev==='touchend')e.preventDefault();hideSplash();},{passive:false}));
 $('bookX').onclick=()=>$('book').classList.add('hidden');
 $('book').addEventListener('pointerdown',e=>{if(e.target.id==='book')$('book').classList.add('hidden');});
 document.querySelectorAll('.btabs button').forEach(b=>b.onclick=()=>{bookTab=b.dataset.b;renderBook();});
@@ -2377,6 +2386,7 @@ resize();load();resize();renderDirt();updHUD();save();initCloud();
 setTimeout(()=>{if(G.login&&!G.login.cl)toast('🎁 Günlük ödülün hazır! 📋 Defter\'e bak');},1500);
 setInterval(()=>{if(G.quests&&G.quests.date!==dayStr()){ensureDaily();toast('📋 Yeni günlük görevler geldi!');}},60000);
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame);});
+window.__ready=1;$('splTap').textContent='Dokun ve başla';
 </script>
 </body>
 </html>
